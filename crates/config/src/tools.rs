@@ -137,6 +137,9 @@ pub enum LocalWebSearchProviderKind {
     Tavily,
     /// Anonymous Parallel Search MCP over Streamable HTTP.
     Parallel,
+    /// SpecStream web search API with a bearer API key.
+    #[serde(rename = "specstream")]
+    SpecStream,
 }
 
 /// Fully resolved web search behavior for one model invocation.
@@ -420,6 +423,45 @@ mod tests {
             .expect_err("existing providers still require credentials");
             assert!(error.to_string().contains("empty credential"));
         }
+    }
+
+    #[test]
+    fn specstream_config_resolves_saved_api_key() {
+        let global: WebSearchConfig = toml::from_str(
+            "mode = 'local'\nlocal_provider = 'specstream'\n[local_providers.specstream]\nkind = 'specstream'\ncredential = 'exa_api_key'\nmax_results = 3",
+        )
+        .expect("deserialize config");
+        assert_eq!(
+            resolve_web_search_config(
+                &global,
+                /*provider_override*/ None,
+                /*model_override*/ None,
+                &auth(),
+            )
+            .expect("resolve web search"),
+            ResolvedWebSearchConfig::Local(ResolvedLocalWebSearchConfig {
+                provider_id: "specstream".into(),
+                kind: LocalWebSearchProviderKind::SpecStream,
+                api_key: "secret".into(),
+                base_url: None,
+                max_results: Some(3),
+            })
+        );
+    }
+
+    #[test]
+    fn specstream_requires_a_credential() {
+        let global: WebSearchConfig =
+            toml::from_str("mode = 'local'\n[local_providers.search]\nkind = 'specstream'")
+                .expect("deserialize config");
+        let error = resolve_web_search_config(
+            &global,
+            /*provider_override*/ None,
+            /*model_override*/ None,
+            &UserAuthConfigFile::default(),
+        )
+        .expect_err("keyed provider requires a credential");
+        assert!(error.to_string().contains("empty credential"));
     }
 
     #[test]

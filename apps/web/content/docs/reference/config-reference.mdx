@@ -183,10 +183,10 @@ Local provider fields:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `kind` | `exa`, `tavily`, `parallel` | Search service kind. Parallel uses anonymous Search MCP. |
-| `credential` | string | Required credential id in `auth.json` for Exa and Tavily. Omit for Parallel. |
+| `kind` | `exa`, `tavily`, `parallel`, `specstream` | Search service kind. Parallel uses anonymous Search MCP. |
+| `credential` | string | Required credential id in `auth.json` for Exa, Tavily, and SpecStream. Omit for Parallel. |
 | `base_url` | string | Optional service endpoint override; for Parallel this is a Streamable HTTP MCP URL. |
-| `max_results` | integer | Optional result limit (default `5`). Parallel requires a positive value and truncates returned results locally. |
+| `max_results` | integer | Optional result limit (default `5`). Parallel requires a positive value and truncates returned results locally. SpecStream caps it at 20. |
 
 ## `[tools.web_fetch]`
 

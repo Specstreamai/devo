@@ -13,6 +13,7 @@ use crate::tool_spec::{ToolCapabilityTag, ToolExecutionMode, ToolOutputMode, Too
 use crate::tools::websearch_prompt::web_search_prompt;
 
 mod parallel;
+mod specstream;
 
 const LOCAL_CONFIG_KEY: &str = "__devo_local_web_search";
 const DEFAULT_EXA_BASE_URL: &str = "https://api.exa.ai/search";
@@ -112,6 +113,16 @@ impl ToolHandler for WebSearchHandler {
             }
             LocalWebSearchProviderKind::Tavily => {
                 search_tavily(
+                    &config,
+                    query,
+                    max_results,
+                    ctx.network_proxy.clone(),
+                    ctx.network_no_proxy.clone(),
+                )
+                .await?
+            }
+            LocalWebSearchProviderKind::SpecStream => {
+                specstream::search(
                     &config,
                     query,
                     max_results,

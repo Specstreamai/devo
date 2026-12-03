@@ -203,13 +203,14 @@ credential = "exa_api_key"
 max_results = 5
 ```
 
-For Exa and Tavily, the local provider credential must also exist in `auth.json`.
+For Exa, Tavily, and SpecStream, the local provider credential must also exist in `auth.json`.
 
 Supported local search provider kinds are:
 
 - `exa`
 - `tavily`
 - `parallel` (anonymous Parallel Search MCP)
+- `specstream` (SpecStream web search API)
 
 To use the built-in `web_search` tool without a search API key, explicitly select
 Parallel:
@@ -236,6 +237,28 @@ for anonymous light use with lower rate limits. Model inference is separate.
 HTTP and MCP errors, including rate limits, are reported as search failures.
 Search defaults remain `provider`; existing provider and model overrides still
 apply. This integration only supplies `web_search`; web fetch settings are unchanged.
+
+To use SpecStream, store its API key in `auth.json` under a credential id such as
+`specstream_api_key` and select it:
+
+```toml
+[tools.web_search]
+mode = "local"
+local_provider = "specstream"
+
+[tools.web_search.local_providers.specstream]
+kind = "specstream"
+credential = "specstream_api_key"
+max_results = 5
+```
+
+SpecStream sends `GET https://api.specstream.ai/v1/web-search` with the key as a
+bearer token and the `fast` speed tier. `max_results` is sent as `num` and capped
+at 20. An optional `base_url` replaces the full search endpoint. API errors such
+as an invalid key, no remaining credit, or rate limits are reported as search
+failures with SpecStream's error message. New accounts get $2 of credit at
+[specstream.ai](https://specstream.ai) with no card. Fast searches cost $1 per
+1,000. This integration only supplies `web_search`; web fetch settings are unchanged.
 
 ## Disabling A Provider
 
